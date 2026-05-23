@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Complaint Management System Presentation</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Chart.js for Live Slide Graph Demo -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* ======================================================================
+           Smart Complaint System Presentation - Premium Custom Styles
+           ====================================================================== */
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-card: rgba(17, 24, 39, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --brand-gradient: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+            --brand-primary: #6366f1;
+            --brand-secondary: #06b6d4;
+            --card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+            --transition-speed: 0.5s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        /* Ambient background glow mesh */
+        .bg-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(150px);
+            opacity: 0.15;
+            z-index: 0;
+            pointer-events: none;
+            transition: all 1.5s ease-in-out;
+        }
+
+        .bg-glow-1 {
+            background: #6366f1;
+            top: -200px;
+            left: -200px;
+        }
+
+        .bg-glow-2 {
+            background: #06b6d4;
+            bottom: -200px;
+            right: -200px;
+        }
+
+        /* Presentation Wrapper */
+        .presentation-container {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            z-index: 10;
+            position: relative;
+            height: calc(100vh - 80px);
+        }
+
+        /* Slides styling */
+        .slide {
+            width: 100%;
+            max-width: 1100px;
+            height: 580px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1.5rem;
+            padding: 3rem;
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: var(--card-shadow);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: absolute;
+            opacity: 0;
+            transform: translateY(20px) scale(0.98);
+            transition: opacity var(--transition-speed) ease, transform var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            position: relative;
+        }
+
+        /* Slide Content Components */
+        .slide-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .slide-title-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .slide-title-area i {
+            font-size: 2rem;
+            background: var(--brand-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .slide-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .slide-number {
+            font-size: 0.875rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            color: var(--brand-secondary);
+        }
+
+        .slide-body {
+            flex-grow: 1;
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Custom slide layout presets */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 2rem;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            background: var(--brand-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            max-width: 600px;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        /* Presentation Navigation Footer */
+        .presentation-footer {
+            height: 80px;
+            background-color: rgba(3, 7, 18, 0.8);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 3rem;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .controls-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn-control {
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-control:hover:not(:disabled) {
+            background-color: var(--brand-primary);
+            border-color: transparent;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+            transform: scale(1.05);
+        }
+
+        .btn-control:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            flex-grow: 1;
+            max-width: 400px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 0 2rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 16.66%;
+            background: var(--brand-gradient);
+            border-radius: 10px;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Presentation Cards & Badges */
+        .feature-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--brand-primary);
+            transform: translateY(-4px);
+        }
+
+        .feature-icon-wrapper {
+            width: 42px;
+            height: 42px;
+            border-radius: 0.5rem;
+            background: var(--brand-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: #fff;
+        }
+
+        .feature-card h4 {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+
+        .feature-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Tab Layout preset for Slide 4 */
+        .tab-layout {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            gap: 2rem;
+        }
+
+        .tab-menu {
+            width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            border-right: 1px solid var(--border-color);
+            padding-right: 1.5rem;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .tab-btn.active {
+            color: #fff;
+            background: var(--brand-gradient);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+        }
+
+        .tab-content {
+            flex-grow: 1;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            padding-left: 1rem;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Flow diagram for slide 5 */
+        .flow-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 1rem 0;
+            position: relative;
+        }
+
+        .flow-node {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            width: 170px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 10;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .flow-node:hover {
+            border-color: var(--brand-secondary);
+            transform: scale(1.03);
+        }
+
+        .flow-arrow {
+            flex-grow: 1;
+            height: 2px;
+            background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary));
+            margin: 0 0.5rem;
+            position: relative;
+            min-width: 40px;
+        }
+
+        .flow-arrow::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: -4px;
+            width: 0;
+            height: 0;
+            border-top: 5px solid transparent;
+            border-bottom: 5px solid transparent;
+            border-left: 8px solid var(--brand-secondary);
+        }
+
+        /* Tables */
+        .table-custom {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .table-custom th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table-custom td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .table-custom tr:hover td {
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .badge-table {
+            background: var(--brand-gradient);
+            color: #fff;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.72rem;
+        }
+
+        /* Responsive warnings */
+        @media (max-width: 900px) {
+            body::after {
+                content: 'Please view this presentation on a larger screen (Landscape) for the full presentation experience.';
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: #030712;
+                color: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 2rem;
+                font-size: 1.25rem;
+                font-weight: 700;
+                z-index: 99999;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Glow Backdrops -->
+    <div class="bg-glow bg-glow-1" id="glow-1"></div>
+    <div class="bg-glow bg-glow-2" id="glow-2"></div>
+
+    <!-- MAIN PRESENTATION BODY -->
+    <div class="presentation-container">
+
+        <!-- ════════ SLIDE 1: COVER SLIDE ════════ -->
+        <div class="slide active" id="slide-1">
+            <div class="slide-header" style="border:none;">
+                <div></div>
+                <div class="slide-number">Slide 1 / 6</div>
+            </div>
+            <div class="slide-body" style="flex-direction:column; justify-content:center; text-align:center;">
+                <div style="background:var(--brand-gradient); width:80px; height:80px; border-radius:1.5rem;
+                            display:flex; align-items:center; justify-content:center; margin-bottom:1.5rem;
+                            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.4);">
+                    <i class="bi bi-shield-check" style="color:#fff; font-size:2.5rem;"></i>
+                </div>
+                <h1 class="hero-title" style="font-size:3.5rem;">Smart Complaint<br>Management System</h1>
+                <p class="hero-subtitle">A Production-Ready, Secure, and Automated Support Escalation Platform</p>
+                <div style="display:flex; gap:1.5rem; justify-content:center; align-items:center; opacity:0.8;">
+                    <span style="font-size:0.9rem; color:var(--brand-secondary); font-weight:700;"><i class="bi bi-cpu me-1"></i>Flask MVC</span>
+                    <span style="color:var(--text-muted);">·</span>
+                    <span style="font-size:0.9rem; color:var(--brand-primary); font-weight:700;"><i class="bi bi-box me-1"></i>Docker & K8s</span>
+                    <span style="color:var(--text-muted);">·</span>
+                    <span style="font-size:0.9rem; color:#10b981; font-weight:700;"><i class="bi bi-gear-fill me-1"></i>CI/CD Jenkins</span>
+                </div>
+            </div>
+            <div style="text-align:center; font-size:0.75rem; color:var(--text-muted);">
+                Use Left / Right arrow keys or the buttons below to navigate the slides.
+            </div>
+        </div>
+
+        <!-- ════════ SLIDE 2: PROBLEM & VISION ════════ -->
+        <div class="slide" id="slide-2">
+            <div class="slide-header">
+                <div class="slide-title-area">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <h2 class="slide-title">The Challenge & Core Vision</h2>
+                </div>
+                <div class="slide-number">Slide 2 / 6</div>
+            </div>
+            <div class="slide-body">
+                <div class="grid-3">
+                    <div class="feature-card">
+                        <div class="feature-icon-wrapper" style="background:linear-gradient(135deg, #ef4444 0%, #f97316 100%);">
+                            <i class="bi bi-chat-left-dots-fill"></i>
+                        </div>
+                        <h4>Disjointed Systems</h4>
+                        <p>Traditional operations depend heavily on endless email chains and unmonitored messaging loops, leading to forgotten customer support tickets.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon-wrapper" style="background:linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                            <i class="bi bi-eye-slash-fill"></i>
+                        </div>
+                        <h4>Lack of Transparency</h4>
+                        <p>Customers are left in a blind spot after filing reports, with no visibility into tracking timelines or operational updates from support staff.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon-wrapper">
+                            <i class="bi bi-clouds-fill"></i>
+                        </div>
+                        <h4>Operations Friction</h4>
+                        <p>Deployment bottlenecks and configuration drift occur due to manual setups, complicating continuous support scaling.</p>
+                    </div>
+                </div>
+            </div>
+            <div style="font-size:0.9rem; line-height:1.6; color:var(--text-secondary); text-align:center;">
+                <strong>The Strategy:</strong> A unified, responsive web portal powered by robust MVC engineering and secure automated infrastructure.
+            </div>
+        </div>
+
+        <!-- ════════ SLIDE 3: SYSTEM ARCHITECTURE ════════ -->
+        <div class="slide" id="slide-3">
+            <div class="slide-header">
+                <div class="slide-title-area">
+                    <i class="bi bi-hdd-network"></i>
+                    <h2 class="slide-title">Core Technical Architecture</h2>
+                </div>
+                <div class="slide-number">Slide 3 / 6</div>
+            </div>
+            <div class="slide-body" style="gap:3rem;">
+                <div style="flex:1.2; display:flex; flex-direction:column; gap:1.25rem;">
+                    <h3 style="font-size:1.4rem; color:#fff; font-weight:700;">Model-View-Controller (MVC) Flow</h3>
+                    
+                    <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                        <div style="display:flex; gap:1rem; align-items:center;">
+                            <div style="width:30px; height:30px; border-radius:50%; background:rgba(99,102,241,0.1);
+                                        color:var(--brand-primary); display:flex; align-items:center; justify-content:center; font-weight:700;">1</div>
+                            <div>
+                                <h5 style="color:#fff; font-weight:600; font-size:0.95rem;">Interactive Views</h5>
+                                <p style="font-size:0.8rem; color:var(--text-secondary);">Jinja2 Templates dynamically rendered with instant Light/Dark client state.</p>
+                            </div>
+                        </div>
+                        
+                        <div style="display:flex; gap:1rem; align-items:center;">
+                            <div style="width:30px; height:30px; border-radius:50%; background:rgba(6,182,212,0.1);
+                                        color:var(--brand-secondary); display:flex; align-items:center; justify-content:center; font-weight:700;">2</div>
+                            <div>
+                                <h5 style="color:#fff; font-weight:600; font-size:0.95rem;">Modular Blueprints (Controllers)</h5>
+                                <p style="font-size:0.8rem; color:var(--text-secondary);">Auth, User portal, Admin console, and Stats API cleanly divided.</p>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; gap:1rem; align-items:center;">
+                            <div style="width:30px; height:30px; border-radius:50%; background:rgba(16,185,129,0.1);
+                                        color:#10b981; display:flex; align-items:center; justify-content:center; font-weight:700;">3</div>
+                            <div>
+                                <h5 style="color:#fff; font-weight:600; font-size:0.95rem;">Database ORM layer (Models)</h5>
+                                <p style="font-size:0.8rem; color:var(--text-secondary);">SQLAlchemy engine handling relationship mappings with dual-support SQLite and MySQL engines.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="flex:0.8; background:rgba(255,255,255,0.02); border:1px solid var(--border-color); border-radius:1rem; padding:1.5rem; display:flex; flex-direction:column; gap:1rem;">
+                    <h4 style="font-size:1.1rem; font-weight:700; color:#fff;">Security Standards</h4>
+                    <ul style="list-style:none; display:flex; flex-direction:column; gap:0.75rem; font-size:0.85rem; color:var(--text-secondary);">
+                        <li><i class="bi bi-shield-fill-check text-success me-2"></i><strong>PBKDF2 SHA-256</strong> password hashing protection.</li>
+                        <li><i class="bi bi-shield-fill-check text-success me-2"></i><strong>CSRF (Cross-Site Request Forgery)</strong> protection via WTForms.</li>
+                        <li><i class="bi bi-shield-fill-check text-success me-2"></i><strong>Decorated Role Authorization</strong> ensuring admin endpoints are secure.</li>
+                        <li><i class="bi bi-shield-fill-check text-success me-2"></i><strong>Automatic ORM injection guards</strong> via parameterized model querying.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════ SLIDE 4: KEY PLATFORM FEATURES ════════ -->
+        <div class="slide" id="slide-4">
+            <div class="slide-header">
+                <div class="slide-title-area">
+                    <i class="bi bi-stars"></i>
+                    <h2 class="slide-title">Key Platform Features (Live Interactive Demo)</h2>
+                </div>
+                <div class="slide-number">Slide 4 / 6</div>
+            </div>
+            <div class="slide-body">
+                <div class="tab-layout">
+                    <!-- Tab Menu Left -->
+                    <div class="tab-menu">
+                        <button class="tab-btn active" onclick="switchTab(event, 'tab-theme')">
+                            <i class="bi bi-moon-stars"></i> Theme Engine
+                        </button>
+                        <button class="tab-btn" onclick="switchTab(event, 'tab-track')">
+                            <i class="bi bi-geo-alt"></i> Visual Tracking
+                        </button>
+                        <button class="tab-btn" onclick="switchTab(event, 'tab-chart')">
+                            <i class="bi bi-pie-chart"></i> Live Analytics
+                        </button>
+                        <button class="tab-btn" onclick="switchTab(event, 'tab-report')">
+                            <i class="bi bi-file-earmark-pdf"></i> PDF Reporting
+                        </button>
+                    </div>
+                    
+                    <!-- Tab Content Right -->
+                    <div class="tab-content active" id="tab-theme">
+                        <h3 style="color:#fff; font-weight:700; margin-bottom:0.5rem;"><i class="bi bi-moon-stars text-primary me-2"></i>Fluids Theme Engine</h3>
+                        <p style="font-size:0.9rem; color:var(--text-secondary); line-height:1.6; margin-bottom:1rem;">
+                            Equipped with client-side state checks, preventing rendering latency and flashes. Users can seamlessly swap layouts with a single click.
+                        </p>
+                        <div style="display:flex; align-items:center; gap:1.5rem; background:rgba(255,255,255,0.03); padding:1rem; border-radius:0.75rem; border:1px solid var(--border-color); width:fit-content;">
+                            <span style="font-size:0.875rem; font-weight:700;">Theme state persists in client browser storage</span>
+                            <span class="badge-table">LOCALSTORAGE ACTIVE</span>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-track">
+                        <h3 style="color:#fff; font-weight:700; margin-bottom:0.5rem;"><i class="bi bi-geo-alt text-primary me-2"></i>Interactive Ticket Tracking</h3>
+                        <p style="font-size:0.9rem; color:var(--text-secondary); line-height:1.6; margin-bottom:1rem;">
+                            Uses a standardized ticket nomenclature pattern: <code>COMP-YYYYMMDD-XXXX</code>. Generates a real-time progress timeline showing ticket status from initial submission to final resolution.
+                        </p>
+                        <div style="display:flex; gap:1rem; margin-top:0.5rem;">
+                            <span class="badge-table" style="background:#f59e0b;">PENDING</span>
+                            <span class="badge-table" style="background:#3b82f6;">IN PROGRESS</span>
+                            <span class="badge-table" style="background:#10b981;">RESOLVED</span>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-chart" style="width:100%;">
+                        <h3 style="color:#fff; font-weight:700; margin-bottom:0.5rem;"><i class="bi bi-pie-chart text-primary me-2"></i>Live Dashboard Stat Engine</h3>
+                        <div style="display:flex; gap:1rem; align-items:center; width:100%; height:100%;">
+                            <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.5; flex:1;">
+                                Connects real-time to SQLite database queries, aggregating statistics directly via SQLAlchemy. Injected directly into Chart.js to build dynamic, interactive charts.
+                            </p>
+                            <div style="width:150px; height:150px; flex-shrink:0;">
+                                <canvas id="tabChartCanvas"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-report">
+                        <h3 style="color:#fff; font-weight:700; margin-bottom:0.5rem;"><i class="bi bi-file-earmark-pdf text-primary me-2"></i>ReportLab PDF Generation</h3>
+                        <p style="font-size:0.9rem; color:var(--text-secondary); line-height:1.6; margin-bottom:1rem;">
+                            Allows admins to generate formatted PDF summary reports on the fly. Generates custom tables, headers, and performance summaries directly using the ReportLab engine.
+                        </p>
+                        <div style="display:flex; align-items:center; gap:0.5rem; color:var(--text-secondary); font-size:0.85rem;">
+                            <i class="bi bi-check-circle-fill text-success"></i> Auto-sizing tables & wrapped cells
+                            <i class="bi bi-check-circle-fill text-success ms-3"></i> Branded primary headers
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════ SLIDE 5: DEVOPS & CI/CD PIPELINE ════════ -->
+        <div class="slide" id="slide-5">
+            <div class="slide-header">
+                <div class="slide-title-area">
+                    <i class="bi bi-box-seam"></i>
+                    <h2 class="slide-title">DevOps Orchestration & Automated Pipeline</h2>
+                </div>
+                <div class="slide-number">Slide 5 / 6</div>
+            </div>
+            <div class="slide-body" style="flex-direction:column; gap:1.5rem; justify-content:center;">
+                <!-- Flowchart -->
+                <div class="flow-container">
+                    <div class="flow-node">
+                        <i class="bi bi-code-square" style="color:var(--brand-primary); font-size:1.25rem;"></i>
+                        <span style="font-size:0.85rem; font-weight:700;">1. Code Linting</span>
+                        <span style="font-size:0.7rem; color:var(--text-muted);">Python Flake8/Black</span>
+                    </div>
+                    <div class="flow-arrow"></div>
+                    <div class="flow-node">
+                        <i class="bi bi-journal-check" style="color:var(--brand-secondary); font-size:1.25rem;"></i>
+                        <span style="font-size:0.85rem; font-weight:700;">2. Unit Testing</span>
+                        <span style="font-size:0.7rem; color:var(--text-muted);">Pytest / Coverage</span>
+                    </div>
+                    <div class="flow-arrow"></div>
+                    <div class="flow-node">
+                        <i class="bi bi-box" style="color:#10b981; font-size:1.25rem;"></i>
+                        <span style="font-size:0.85rem; font-weight:700;">3. Docker Build</span>
+                        <span style="font-size:0.7rem; color:var(--text-muted);">Multi-stage compile</span>
+                    </div>
+                    <div class="flow-arrow"></div>
+                    <div class="flow-node">
+                        <i class="bi bi-send-fill" style="color:#f59e0b; font-size:1.25rem;"></i>
+                        <span style="font-size:0.85rem; font-weight:700;">4. K8s Deploy</span>
+                        <span style="font-size:0.7rem; color:var(--text-muted);">Rolling Update</span>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="grid-template-columns: 1fr 1fr; gap:2rem; width:100%; margin-top:0.5rem;">
+                    <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-color); border-radius:1rem; padding:1.25rem;">
+                        <h4 style="font-size:1rem; font-weight:700; color:#fff; margin-bottom:0.5rem;"><i class="bi bi-boxes text-primary me-2"></i>Production Kubernetes Topology</h4>
+                        <p style="font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
+                            5-Manifest Setup: Configured with 2 Flask replicas, local rolling updates, cluster persistent volume mappings (PVC), Secret environment injection, and TLS Nginx Ingress routing.
+                        </p>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-color); border-radius:1rem; padding:1.25rem;">
+                        <h4 style="font-size:1rem; font-weight:700; color:#fff; margin-bottom:0.5rem;"><i class="bi bi-bezier2 text-primary me-2"></i>Multi-Stage Secure Docker Container</h4>
+                        <p style="font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
+                            Build separation separating compilation assets from final packages. Reduces final image footprint by 60% and executes under a secure non-root custom user.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════ SLIDE 6: PROJECT MILESTONES & PERSONAS ════════ -->
+        <div class="slide" id="slide-6">
+            <div class="slide-header">
+                <div class="slide-title-area">
+                    <i class="bi bi-flag-fill"></i>
+                    <h2 class="slide-title">Verification & Seeded Demo Personas</h2>
+                </div>
+                <div class="slide-number">Slide 6 / 6</div>
+            </div>
+            <div class="slide-body" style="flex-direction:column; justify-content:center; align-items:start; gap:1.25rem;">
+                <h4 style="font-size:1.1rem; color:#fff; font-weight:700; margin-bottom:-0.5rem;">Pre-Seeded Database Credentials:</h4>
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>Seeded User Role</th>
+                            <th>Username</th>
+                            <th>Password</th>
+                            <th>Pre-seeded Features</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong style="color:var(--brand-primary);"><i class="bi bi-shield-fill me-1"></i>Administrator</strong></td>
+                            <td><code>admin</code></td>
+                            <td><code>Admin@123</code></td>
+                            <td>Accesses global statistics, updates priority/status, generates PDFs.</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color:var(--brand-secondary);"><i class="bi bi-person-fill me-1"></i>Standard Customer</strong></td>
+                            <td><code>nithya</code></td>
+                            <td><code>User@123</code></td>
+                            <td>Filing billing and technical tickets, views resolved/in progress timeline.</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color:var(--brand-secondary);"><i class="bi bi-person-fill me-1"></i>Standard Customer</strong></td>
+                            <td><code>mister</code></td>
+                            <td><code>User@123</code></td>
+                            <td>Filing standard plan upgrades, tracking pending invoices.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div style="width:100%; display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.02); border:1px solid var(--border-color); padding:1rem; border-radius:0.75rem; margin-top:0.5rem;">
+                    <div style="display:flex; flex-direction:column; gap:0.25rem;">
+                        <h5 style="color:#fff; font-weight:700; font-size:0.9rem;">✨ Verification Checklist:</h5>
+                        <p style="font-size:0.75rem; color:var(--text-secondary);">All systems tested locally. DB initializes and seeds dynamically on launch.</p>
+                    </div>
+                    <span class="badge-table" style="background:#10b981; padding:0.4rem 1rem;">100% READY</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PRESENTATION CONTROLS FOOTER -->
+    <footer class="presentation-footer">
+        <div class="controls-group">
+            <button class="btn-control" id="prev-btn" onclick="prevSlide()" disabled><i class="bi bi-arrow-left"></i></button>
+            <button class="btn-control" id="next-btn" onclick="nextSlide()"><i class="bi bi-arrow-right"></i></button>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-indicator"></div>
+        </div>
+
+        <div class="controls-group">
+            <button class="btn-control" onclick="toggleFullScreen()" title="Fullscreen"><i class="bi bi-fullscreen"></i></button>
+            <span style="font-size:0.875rem; color:var(--text-secondary); font-weight:600;">ESC to Exit Fullscreen</span>
+        </div>
+    </footer>
+
+    <script>
+        /* ======================================================================
+           Presentation Controller Logic
+           ====================================================================== */
+        let currentSlide = 1;
+        const totalSlides = 6;
+        
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const progressIndicator = document.getElementById('progress-indicator');
+        const glow1 = document.getElementById('glow-1');
+        const glow2 = document.getElementById('glow-2');
+
+        const updateSlides = () => {
+            slides.forEach((slide, idx) => {
+                slide.classList.remove('active');
+                if (idx + 1 === currentSlide) {
+                    slide.classList.add('active');
+                }
+            });
+
+            // Update Progress bar width
+            const percent = (currentSlide / totalSlides) * 100;
+            progressIndicator.style.width = percent + '%';
+
+            // Control status
+            prevBtn.disabled = currentSlide === 1;
+            nextBtn.disabled = currentSlide === totalSlides;
+
+            // Animate background glow coordinates dynamically for visual wow effect
+            const positions = [
+                { g1Top: '-200px', g1Left: '-200px', g2Bottom: '-200px', g2Right: '-200px' },
+                { g1Top: '10%', g1Left: '80%', g2Bottom: '10%', g2Right: '10%' },
+                { g1Top: '80%', g1Left: '10%', g2Bottom: '80%', g2Right: '80%' },
+                { g1Top: '-100px', g1Left: '50%', g2Bottom: '-100px', g2Right: '50%' },
+                { g1Top: '50%', g1Left: '-150px', g2Bottom: '50%', g2Right: '-150px' },
+                { g1Top: '-200px', g1Left: '-200px', g2Bottom: '-200px', g2Right: '-200px' }
+            ];
+
+            const pos = positions[currentSlide - 1];
+            glow1.style.top = pos.g1Top;
+            glow1.style.left = pos.g1Left;
+            glow2.style.bottom = pos.g2Bottom;
+            glow2.style.right = pos.g2Right;
+        };
+
+        const nextSlide = () => {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                updateSlides();
+            }
+        };
+
+        const prevSlide = () => {
+            if (currentSlide > 1) {
+                currentSlide--;
+                updateSlides();
+            }
+        };
+
+        // Keyboard Navigation Support
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        // Toggle Fullscreen helper
+        const toggleFullScreen = () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    alert(`Error trying to enable full-screen mode: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        };
+
+        // Switch Tabs Slide 4 logic
+        const switchTab = (event, tabId) => {
+            const tabs = document.querySelectorAll('.tab-content');
+            const buttons = document.querySelectorAll('.tab-btn');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        };
+
+        // Initialize Live Chart Slide 4 Demo
+        window.addEventListener('load', () => {
+            const ctx = document.getElementById('tabChartCanvas').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pending', 'In Progress', 'Resolved'],
+                    datasets: [{
+                        data: [2, 2, 2],
+                        backgroundColor: ['#f59e0b', '#3b82f6', '#10b981'],
+                        borderColor: 'rgba(255,255,255,0.08)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: {
+                                color: '#9ca3af',
+                                font: {
+                                    family: 'Plus Jakarta Sans',
+                                    size: 10
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

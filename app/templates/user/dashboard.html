@@ -1,0 +1,217 @@
+{% extends "layouts/base.html" %}
+{% block title %}My Dashboard{% endblock %}
+{% block page_title %}My Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+
+    <!-- Welcome Banner -->
+    <div class="mb-4 p-4 rounded-3" style="background: var(--brand-gradient); color: white; box-shadow: 0 8px 24px rgba(99,102,241,0.3);">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+                <h4 class="fw-bold mb-1">Good day, {{ current_user.full_name.split()[0] }}! 👋</h4>
+                <p class="mb-0 opacity-75">Here's a quick overview of your complaint history.</p>
+            </div>
+            <a href="{{ url_for('user.submit_complaint') }}" class="btn btn-light fw-semibold d-flex align-items-center gap-2" style="border-radius: 0.6rem;">
+                <i class="bi bi-plus-circle-fill" style="color: var(--brand-primary);"></i>
+                <span style="color: var(--brand-primary);">File New Complaint</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Stat Cards Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div>
+                    <div class="stat-card-title">Total Filed</div>
+                    <div class="stat-card-value">{{ stats.total }}</div>
+                </div>
+                <div class="stat-card-icon" style="background: rgba(99,102,241,0.12);">
+                    <i class="bi bi-file-earmark-text" style="color: #6366f1;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div>
+                    <div class="stat-card-title">Pending</div>
+                    <div class="stat-card-value" style="color: var(--status-pending);">{{ stats.pending }}</div>
+                </div>
+                <div class="stat-card-icon" style="background: rgba(245,158,11,0.12);">
+                    <i class="bi bi-hourglass-split" style="color: #f59e0b;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div>
+                    <div class="stat-card-title">In Progress</div>
+                    <div class="stat-card-value" style="color: var(--status-progress);">{{ stats.in_progress }}</div>
+                </div>
+                <div class="stat-card-icon" style="background: rgba(59,130,246,0.12);">
+                    <i class="bi bi-arrow-repeat" style="color: #3b82f6;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div>
+                    <div class="stat-card-title">Resolved</div>
+                    <div class="stat-card-value" style="color: var(--status-resolved);">{{ stats.resolved }}</div>
+                </div>
+                <div class="stat-card-icon" style="background: rgba(16,185,129,0.12);">
+                    <i class="bi bi-check-circle-fill" style="color: #10b981;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Complaints & Category Donut Chart -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="content-card">
+                <div class="card-header-modern">
+                    <h6 class="fw-bold mb-0" style="color: var(--text-primary);">
+                        <i class="bi bi-clock-history me-2 text-primary"></i>Recent Complaints
+                    </h6>
+                    <a href="{{ url_for('user.history') }}" class="btn btn-sm" style="color: var(--brand-primary); font-size: 0.8rem;">
+                        View All <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                {% if recent_complaints %}
+                <div class="table-responsive-modern">
+                    <table class="table table-modern" id="complaints-table">
+                        <thead>
+                            <tr>
+                                <th>Tracking ID</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in recent_complaints %}
+                            <tr data-status="{{ c.status }}" data-category="{{ c.category }}">
+                                <td>
+                                    <span class="cell-tracking fw-bold" style="font-size: 0.8rem; color: var(--brand-primary);">
+                                        {{ c.tracking_id }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="cell-title fw-semibold" style="font-size: 0.875rem;">{{ c.title }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-secondary fw-semibold" style="font-size: 0.75rem;">
+                                        {{ c.category }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge-priority priority-{{ c.priority | lower }}">{{ c.priority }}</span>
+                                </td>
+                                <td>
+                                    {% set sc = {'Pending': 'pending', 'In Progress': 'progress', 'Resolved': 'resolved', 'Closed': 'closed'} %}
+                                    <span class="badge-status badge-status-{{ sc.get(c.status, 'pending') }}">{{ c.status }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox display-4 d-block mb-3" style="color: var(--text-muted);"></i>
+                    <h6 class="fw-semibold" style="color: var(--text-secondary);">No complaints filed yet</h6>
+                    <p style="color: var(--text-muted); font-size: 0.875rem;">Your complaint history will appear here once you file one.</p>
+                    <a href="{{ url_for('user.submit_complaint') }}" class="btn btn-brand mt-2">
+                        <i class="bi bi-plus-circle me-2"></i>File Your First Complaint
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Category Donut Chart -->
+        <div class="col-lg-4">
+            <div class="content-card h-100">
+                <div class="card-header-modern">
+                    <h6 class="fw-bold mb-0" style="color: var(--text-primary);">
+                        <i class="bi bi-pie-chart-fill me-2 text-primary"></i>By Category
+                    </h6>
+                </div>
+                {% if stats.total > 0 %}
+                <div class="d-flex justify-content-center align-items-center" style="min-height: 220px;">
+                    <canvas id="userCategoryChart" style="max-height: 220px;"></canvas>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-bar-chart display-4 d-block mb-2" style="color: var(--text-muted);"></i>
+                    <p style="color: var(--text-muted); font-size: 0.875rem;">No data to display yet.</p>
+                </div>
+                {% endif %}
+
+                <!-- Quick Actions -->
+                <div class="mt-4">
+                    <h6 class="fw-semibold mb-3" style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;">Quick Actions</h6>
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('user.track_page') }}" class="btn btn-sm d-flex align-items-center gap-2"
+                           style="background: rgba(99,102,241,0.08); color: var(--brand-primary); border: 1px solid rgba(99,102,241,0.2); border-radius: 0.5rem;">
+                            <i class="bi bi-geo-alt-fill"></i><span>Track a Ticket</span>
+                        </a>
+                        <a href="{{ url_for('user.profile') }}" class="btn btn-sm d-flex align-items-center gap-2"
+                           style="background: rgba(16,185,129,0.08); color: #10b981; border: 1px solid rgba(16,185,129,0.2); border-radius: 0.5rem;">
+                            <i class="bi bi-person-gear"></i><span>Edit Profile</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+{% if stats.total > 0 %}
+const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+const categoryData = {{ stats.categories | tojson }};
+const labels = Object.keys(categoryData);
+const values = Object.values(categoryData);
+
+const PALETTE = ['#6366f1','#06b6d4','#f59e0b','#10b981','#ef4444','#8b5cf6'];
+
+const ctx = document.getElementById('userCategoryChart').getContext('2d');
+new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: labels,
+        datasets: [{
+            data: values,
+            backgroundColor: PALETTE.slice(0, labels.length),
+            borderWidth: 0,
+            hoverOffset: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        cutout: '65%',
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    padding: 16,
+                    font: { size: 11, family: 'Plus Jakarta Sans' },
+                    color: isDark ? '#9ca3af' : '#475569',
+                    usePointStyle: true,
+                    pointStyleWidth: 10
+                }
+            }
+        }
+    }
+});
+{% endif %}
+</script>
+{% endblock %}

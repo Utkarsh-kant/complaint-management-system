@@ -1,0 +1,370 @@
+{% extends "layouts/base.html" %}
+{% block title %}Create Account{% endblock %}
+
+{% block auth_content %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account | Smart Complaint System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script>(function(){var t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t);})();</script>
+<style>
+  html, body { height: 100%; margin: 0; padding: 0; }
+  .auth-page { display: flex; min-height: 100vh; }
+
+  /* Left branding panel — teal/emerald theme for register */
+  .auth-brand-panel {
+    width: 40%;
+    background: linear-gradient(145deg, #042f2e 0%, #064e3b 35%, #065f46 65%, #0891b2 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .auth-brand-panel::before {
+    content: ''; position: absolute;
+    width: 320px; height: 320px; background: rgba(255,255,255,0.04);
+    border-radius: 50%; top: -70px; right: -70px;
+  }
+  .auth-brand-panel::after {
+    content: ''; position: absolute;
+    width: 220px; height: 220px; background: rgba(255,255,255,0.04);
+    border-radius: 50%; bottom: -50px; left: -50px;
+  }
+  .brand-icon-wrap {
+    width: 76px; height: 76px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 1.25rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.2rem; color: #fff;
+    margin-bottom: 1.75rem;
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  }
+  .brand-title { color: #fff; font-weight: 800; font-size: 1.75rem; text-align: center; margin-bottom: 0.65rem; line-height: 1.2; }
+  .brand-subtitle { color: rgba(255,255,255,0.7); font-size: 0.88rem; text-align: center; max-width: 260px; line-height: 1.65; margin: 0 auto; }
+  .steps-list { list-style: none; padding: 0; margin: 2rem 0 0; width: 100%; max-width: 280px; }
+  .steps-list li {
+    display: flex; align-items: flex-start; gap: 0.85rem;
+    color: rgba(255,255,255,0.85); font-size: 0.85rem;
+    margin-bottom: 1rem; line-height: 1.5;
+  }
+  .step-num {
+    width: 26px; height: 26px; flex-shrink: 0;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.75rem; color: #fff;
+  }
+
+  /* Right form panel */
+  .auth-form-panel {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 2rem 2.5rem;
+    background-color: var(--bg-primary);
+    overflow-y: auto;
+  }
+  .auth-form-inner { width: 100%; max-width: 480px; }
+  .auth-form-title { font-size: 1.6rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.3rem; letter-spacing: -0.03em; }
+  .auth-form-subtitle { font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1.75rem; }
+  .form-label-modern { font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); letter-spacing: 0.03em; text-transform: uppercase; margin-bottom: 0.35rem; display: block; }
+  .input-modern {
+    width: 100%; padding: 0.7rem 1rem;
+    border: 1.5px solid var(--border-color); border-radius: 0.55rem;
+    background: var(--bg-secondary); color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.875rem;
+    transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+  }
+  .input-modern:focus { border-color: #10b981; box-shadow: 0 0 0 4px rgba(16,185,129,0.12); }
+  .input-modern::placeholder { color: var(--text-muted); }
+  .input-modern.is-error { border-color: #ef4444 !important; }
+  .input-icon-wrap { position: relative; }
+  .input-icon-wrap .input-icon { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.9rem; pointer-events: none; }
+  .input-icon-wrap .input-modern { padding-left: 2.5rem; }
+  .input-icon-wrap .input-toggle { position: absolute; right: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); cursor: pointer; background: none; border: none; padding: 0; font-size: 0.9rem; }
+  .error-msg { color: #ef4444; font-size: 0.76rem; margin-top: 0.3rem; display: flex; align-items: center; gap: 0.3rem; }
+  .btn-register {
+    width: 100%; padding: 0.8rem;
+    background: linear-gradient(135deg, #10b981, #0891b2);
+    color: #fff; border: none; border-radius: 0.6rem;
+    font-weight: 700; font-size: 0.95rem;
+    font-family: 'Plus Jakarta Sans', sans-serif; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 16px rgba(16,185,129,0.35);
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  }
+  .btn-register:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(16,185,129,0.45); }
+  .section-divider { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 1.25rem 0 0.75rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border-color); }
+  .password-strength { height: 4px; border-radius: 4px; margin-top: 0.5rem; background: var(--border-color); overflow: hidden; }
+  .password-strength-bar { height: 100%; width: 0%; border-radius: 4px; transition: width 0.3s, background 0.3s; }
+  [data-theme="dark"] .input-modern { background: #1f2937; border-color: #374151; color: #f3f4f6; }
+  [data-theme="dark"] .auth-form-panel { background: #111827; }
+  @media (max-width: 768px) {
+    .auth-brand-panel { display: none; }
+    .auth-form-panel { padding: 1.5rem 1.25rem; }
+  }
+  .theme-fab {
+    position: fixed; top: 1rem; right: 1rem; z-index: 999;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--bg-card); border: 1px solid var(--border-color);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1rem; color: var(--text-secondary);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.2s;
+  }
+  .theme-fab:hover { color: #10b981; border-color: #10b981; }
+</style>
+</head>
+<body>
+
+<button class="theme-fab" id="theme-toggle" title="Toggle Dark Mode">
+    <i class="bi bi-moon-stars-fill"></i>
+</button>
+
+<div class="auth-page">
+    <!-- ── Left Panel ──────────────────────────── -->
+    <div class="auth-brand-panel">
+        <div style="position:relative;z-index:1;width:100%;max-width:300px;text-align:center;">
+            <div class="brand-icon-wrap mx-auto">
+                <i class="bi bi-person-plus-fill"></i>
+            </div>
+            <h2 class="brand-title">Join Smart Complaint</h2>
+            <p class="brand-subtitle">Create your free account and start tracking issues in seconds.</p>
+
+            <ul class="steps-list mx-auto">
+                <li>
+                    <span class="step-num">1</span>
+                    <span>Fill in your details and create a secure account</span>
+                </li>
+                <li>
+                    <span class="step-num">2</span>
+                    <span>Submit complaints with detailed descriptions and priority levels</span>
+                </li>
+                <li>
+                    <span class="step-num">3</span>
+                    <span>Track status in real-time and receive admin responses</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ── Right Form Panel ─────────────────────── -->
+    <div class="auth-form-panel">
+        <div class="auth-form-inner">
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show d-flex align-items-center gap-2 mb-4"
+                     style="border-radius:0.6rem;border:none;border-left:4px solid
+                     {% if category=='success' %}#10b981{% elif category=='danger' %}#ef4444{% else %}#3b82f6{% endif %};">
+                    <i class="bi bi-{% if category=='success' %}check-circle-fill text-success{% elif category=='danger' %}exclamation-octagon-fill text-danger{% else %}info-circle-fill text-info{% endif %}"></i>
+                    <span style="font-size:0.875rem;">{{ message }}</span>
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <p class="mb-1" style="font-size:0.78rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Get started for free</p>
+            <h2 class="auth-form-title">Create your account</h2>
+            <p class="auth-form-subtitle">All fields marked <span style="color:#ef4444;">*</span> are required.</p>
+
+            <form method="POST" action="{{ url_for('auth.register') }}" novalidate id="register-form">
+                {{ form.hidden_tag() }}
+
+                <!-- Name + Username row -->
+                <div class="section-divider">Personal Details</div>
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label class="form-label-modern" for="full_name">Full Name <span style="color:#ef4444;">*</span></label>
+                        <div class="input-icon-wrap">
+                            <i class="bi bi-person-fill input-icon"></i>
+                            {{ form.full_name(
+                                class="input-modern" + (" is-error" if form.full_name.errors else ""),
+                                id="full_name", placeholder="John Doe"
+                            ) }}
+                        </div>
+                        {% if form.full_name.errors %}
+                        <p class="error-msg"><i class="bi bi-exclamation-circle"></i>{{ form.full_name.errors[0] }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label-modern" for="username">Username <span style="color:#ef4444;">*</span></label>
+                        <div class="input-icon-wrap">
+                            <i class="bi bi-at input-icon"></i>
+                            {{ form.username(
+                                class="input-modern" + (" is-error" if form.username.errors else ""),
+                                id="username", placeholder="johndoe"
+                            ) }}
+                        </div>
+                        {% if form.username.errors %}
+                        <p class="error-msg"><i class="bi bi-exclamation-circle"></i>{{ form.username.errors[0] }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Email + Phone row -->
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-7">
+                        <label class="form-label-modern" for="email">Email Address <span style="color:#ef4444;">*</span></label>
+                        <div class="input-icon-wrap">
+                            <i class="bi bi-envelope-fill input-icon"></i>
+                            {{ form.email(
+                                class="input-modern" + (" is-error" if form.email.errors else ""),
+                                id="email", placeholder="john@example.com"
+                            ) }}
+                        </div>
+                        {% if form.email.errors %}
+                        <p class="error-msg"><i class="bi bi-exclamation-circle"></i>{{ form.email.errors[0] }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-sm-5">
+                        <label class="form-label-modern" for="phone">Phone <span style="font-weight:400;text-transform:none;letter-spacing:0;">(Optional)</span></label>
+                        <div class="input-icon-wrap">
+                            <i class="bi bi-telephone-fill input-icon"></i>
+                            {{ form.phone(
+                                class="input-modern",
+                                id="phone", placeholder="+1 555 0000"
+                            ) }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Password section -->
+                <div class="section-divider">Security</div>
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <label class="form-label-modern" for="password">Password <span style="color:#ef4444;">*</span></label>
+                        <div class="input-icon-wrap">
+                            <i class="bi bi-lock-fill input-icon"></i>
+                            {{ form.password(
+                                class="input-modern" + (" is-error" if form.password.errors else ""),
+                                id="password", placeholder="Min. 6 characters",
+                                style="padding-right:3rem;",
+                                autocomplete="new-password"
+                            ) }}
+                            <button type="button" class="input-toggle" onclick="togglePwd('password','eye1')">
+                                <i class="bi bi-eye" id="eye1"></i>
+                            </button>
+                        </div>
+                        <!-- Strength bar -->
+                        <div class="password-strength mt-2">
+                            <div class="password-strength-bar" id="strength-bar"></div>
+                        </div>
+                        <p class="mt-1" id="strength-label" style="font-size:0.72rem;color:var(--text-muted);"></p>
+                        {% if form.password.errors %}
+                        <p class="error-msg"><i class="bi bi-exclamation-circle"></i>{{ form.password.errors[0] }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label-modern" for="confirm_password">Confirm Password <span style="color:#ef4444;">*</span></label>
+                        <div class="input-icon-wrap">
+                            <i class="bi bi-lock-fill input-icon"></i>
+                            {{ form.confirm_password(
+                                class="input-modern" + (" is-error" if form.confirm_password.errors else ""),
+                                id="confirm_password", placeholder="Re-enter password",
+                                style="padding-right:3rem;",
+                                autocomplete="new-password"
+                            ) }}
+                            <button type="button" class="input-toggle" onclick="togglePwd('confirm_password','eye2')">
+                                <i class="bi bi-eye" id="eye2"></i>
+                            </button>
+                        </div>
+                        <p class="mt-1" id="match-label" style="font-size:0.72rem;"></p>
+                        {% if form.confirm_password.errors %}
+                        <p class="error-msg"><i class="bi bi-exclamation-circle"></i>{{ form.confirm_password.errors[0] }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="btn-register" id="register-btn">
+                    <i class="bi bi-person-check-fill"></i>
+                    <span>Create My Account</span>
+                </button>
+            </form>
+
+            <div class="text-center mt-4">
+                <p style="font-size:0.875rem;color:var(--text-secondary);margin:0;">
+                    Already have an account?
+                    <a href="{{ url_for('auth.login') }}"
+                       style="color:#10b981;font-weight:700;text-decoration:none;">
+                        Sign in →
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+function togglePwd(fieldId, iconId) {
+    const f = document.getElementById(fieldId);
+    const i = document.getElementById(iconId);
+    f.type = f.type === 'password' ? 'text' : 'password';
+    i.className = f.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+}
+
+// Password strength meter
+const pwdInput = document.getElementById('password');
+const bar = document.getElementById('strength-bar');
+const label = document.getElementById('strength-label');
+pwdInput.addEventListener('input', function() {
+    const v = this.value;
+    let score = 0;
+    if (v.length >= 6)  score++;
+    if (v.length >= 10) score++;
+    if (/[A-Z]/.test(v)) score++;
+    if (/[0-9]/.test(v)) score++;
+    if (/[^A-Za-z0-9]/.test(v)) score++;
+    const levels = [
+        { pct:'20%', color:'#ef4444', text:'Very weak' },
+        { pct:'40%', color:'#f97316', text:'Weak' },
+        { pct:'60%', color:'#f59e0b', text:'Fair' },
+        { pct:'80%', color:'#10b981', text:'Strong' },
+        { pct:'100%',color:'#059669', text:'Very strong' }
+    ];
+    const lvl = levels[Math.max(0, score - 1)] || levels[0];
+    bar.style.width = v.length ? lvl.pct : '0%';
+    bar.style.background = lvl.color;
+    label.textContent = v.length ? lvl.text : '';
+    label.style.color = lvl.color;
+});
+
+// Password match indicator
+const conf = document.getElementById('confirm_password');
+const matchLabel = document.getElementById('match-label');
+conf.addEventListener('input', function() {
+    if (!this.value) { matchLabel.textContent = ''; return; }
+    if (this.value === pwdInput.value) {
+        matchLabel.textContent = '✓ Passwords match';
+        matchLabel.style.color = '#10b981';
+    } else {
+        matchLabel.textContent = '✗ Passwords do not match';
+        matchLabel.style.color = '#ef4444';
+    }
+});
+
+// Submit loading state
+document.getElementById('register-form').addEventListener('submit', function() {
+    const btn = document.getElementById('register-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating account…';
+});
+</script>
+</body>
+</html>
+{% endblock %}

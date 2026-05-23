@@ -1,0 +1,111 @@
+{% extends "layouts/base.html" %}
+{% block title %}User Management{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    <div class="card-header-modern mb-4">
+        <h5 class="fw-bold mb-0" style="color: var(--text-primary);">
+            <i class="bi bi-people-fill me-2 text-primary"></i>Registered Users
+        </h5>
+        <span class="badge px-3 py-2" style="background: rgba(99,102,241,0.1); color: var(--brand-primary); font-size: 0.8rem; border-radius: 0.5rem;">
+            {{ user_data | length }} Total Users
+        </span>
+    </div>
+
+    <div class="table-responsive-modern">
+        <table class="table table-modern">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th>Total Complaints</th>
+                    <th>Resolved</th>
+                    <th>Member Since</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in user_data %}
+                {% set u = item.user %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width: 36px; height: 36px; background: var(--brand-gradient); border-radius: 50%;
+                                        display: flex; align-items: center; justify-content: center;
+                                        color: white; font-size: 0.85rem; font-weight: 700; flex-shrink: 0;">
+                                {{ u.full_name[0] | upper }}
+                            </div>
+                            <div>
+                                <div class="fw-semibold" style="font-size: 0.875rem; color: var(--text-primary);">{{ u.full_name }}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">@{{ u.username }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="font-size: 0.8rem; color: var(--text-secondary);">{{ u.email }}</td>
+                    <td style="font-size: 0.8rem; color: var(--text-secondary);">{{ u.phone or '—' }}</td>
+                    <td>
+                        {% if u.role == 'admin' %}
+                        <span class="badge px-2 py-1" style="background: rgba(99,102,241,0.1); color: var(--brand-primary); font-size: 0.75rem; border-radius: 0.375rem;">
+                            <i class="bi bi-shield-fill me-1"></i>Admin
+                        </span>
+                        {% else %}
+                        <span class="badge px-2 py-1" style="background: rgba(16,185,129,0.1); color: #10b981; font-size: 0.75rem; border-radius: 0.375rem;">
+                            <i class="bi bi-person-fill me-1"></i>User
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="fw-semibold" style="color: var(--text-primary);">{{ item.total }}</span>
+                    </td>
+                    <td>
+                        <span class="fw-semibold" style="color: #10b981;">{{ item.resolved }}</span>
+                        {% if item.total > 0 %}
+                        <span style="font-size: 0.72rem; color: var(--text-muted);"> ({{ ((item.resolved / item.total) * 100) | int }}%)</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size: 0.8rem; color: var(--text-secondary);">
+                        {{ u.created_at.strftime('%b %d, %Y') }}
+                    </td>
+                    <td>
+                        {% if u.id != current_user.id %}
+                        <div class="d-flex gap-1">
+                            <!-- Toggle Role -->
+                            <form method="POST" action="{{ url_for('admin.toggle_user_role', user_id=u.id) }}"
+                                  onsubmit="return confirm('Change role for {{ u.username }}?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm" title="{{ 'Demote to User' if u.role == 'admin' else 'Promote to Admin' }}"
+                                        style="font-size: 0.75rem; border-radius: 0.375rem; padding: 0.3rem 0.5rem;
+                                               {% if u.role == 'admin' %}color: #f97316; background: rgba(249,115,22,0.1);{% else %}color: var(--brand-primary); background: rgba(99,102,241,0.1);{% endif %}">
+                                    {% if u.role == 'admin' %}
+                                        <i class="bi bi-arrow-down-circle-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-arrow-up-circle-fill"></i>
+                                    {% endif %}
+                                </button>
+                            </form>
+                            <!-- Delete User -->
+                            <form method="POST" action="{{ url_for('admin.delete_user', user_id=u.id) }}"
+                                  onsubmit="return confirm('Delete user {{ u.username }} and ALL their complaints? This cannot be undone.');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm" title="Delete User"
+                                        style="color: #ef4444; background: rgba(239,68,68,0.1); border-radius: 0.375rem; padding: 0.3rem 0.5rem;">
+                                    <i class="bi bi-trash3-fill"></i>
+                                </button>
+                            </form>
+                        </div>
+                        {% else %}
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">
+                            <i class="bi bi-person-check me-1"></i>You
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

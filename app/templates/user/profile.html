@@ -1,0 +1,102 @@
+{% extends "layouts/base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}Profile Settings{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Profile Info Card -->
+    <div class="col-lg-4">
+        <div class="content-card text-center">
+            <div class="mx-auto mb-4 d-flex align-items-center justify-content-center"
+                 style="width: 90px; height: 90px; background: var(--brand-gradient);
+                        border-radius: 50%; font-size: 2.5rem; color: #fff; font-weight: 700;
+                        box-shadow: 0 8px 24px rgba(99,102,241,0.35);">
+                {{ current_user.full_name[0] | upper }}
+            </div>
+            <h5 class="fw-bold mb-1" style="color: var(--text-primary);">{{ current_user.full_name }}</h5>
+            <p style="color: var(--text-muted); font-size: 0.875rem;">@{{ current_user.username }}</p>
+
+            <div class="mt-3 p-3 rounded-2" style="background: var(--bg-primary);">
+                <div class="d-flex justify-content-between py-2" style="border-bottom: 1px solid var(--border-color);">
+                    <span style="font-size: 0.8rem; color: var(--text-secondary);">Email</span>
+                    <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-primary);">{{ current_user.email }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2" style="border-bottom: 1px solid var(--border-color);">
+                    <span style="font-size: 0.8rem; color: var(--text-secondary);">Role</span>
+                    <span class="badge" style="background: rgba(99,102,241,0.1); color: var(--brand-primary); font-size: 0.75rem;">
+                        {{ current_user.role | capitalize }}
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between py-2">
+                    <span style="font-size: 0.8rem; color: var(--text-secondary);">Member Since</span>
+                    <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-primary);">
+                        {{ current_user.created_at.strftime('%b %Y') }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Form -->
+    <div class="col-lg-8">
+        <div class="content-card">
+            <div class="card-header-modern">
+                <h5 class="fw-bold mb-0" style="color: var(--text-primary);">
+                    <i class="bi bi-pencil-square me-2 text-primary"></i>Edit Profile
+                </h5>
+            </div>
+
+            <form method="POST" action="{{ url_for('user.profile') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-4">
+                    <h6 class="fw-semibold mb-3" style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;">
+                        Personal Information
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" style="color: var(--text-secondary); font-size: 0.875rem;">Full Name *</label>
+                            <input type="text" name="full_name" class="form-control form-control-modern"
+                                   value="{{ current_user.full_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" style="color: var(--text-secondary); font-size: 0.875rem;">Phone Number</label>
+                            <input type="text" name="phone" class="form-control form-control-modern"
+                                   value="{{ current_user.phone or '' }}"
+                                   placeholder="Optional">
+                        </div>
+                    </div>
+                </div>
+
+                <hr style="border-color: var(--border-color);">
+
+                <div class="mb-4">
+                    <h6 class="fw-semibold mb-1" style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;">
+                        Change Password
+                    </h6>
+                    <p style="color: var(--text-muted); font-size: 0.8rem;" class="mb-3">Leave blank to keep current password.</p>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" style="color: var(--text-secondary); font-size: 0.875rem;">New Password</label>
+                            <input type="password" name="new_password" class="form-control form-control-modern"
+                                   placeholder="Min. 6 characters" autocomplete="new-password">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" style="color: var(--text-secondary); font-size: 0.875rem;">Confirm New Password</label>
+                            <input type="password" name="confirm_password" class="form-control form-control-modern"
+                                   placeholder="Re-enter new password" autocomplete="new-password">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-3">
+                    <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-brand d-flex align-items-center gap-2">
+                        <i class="bi bi-save-fill"></i><span>Save Changes</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

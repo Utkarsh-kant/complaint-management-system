@@ -1,0 +1,360 @@
+{% extends "layouts/base.html" %}
+{% block title %}Sign In{% endblock %}
+
+{% block auth_content %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In | Smart Complaint System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script>(function(){var t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t);})();</script>
+<style>
+  /* ── Auth Page Layout ──────────────────────────── */
+  html, body { height: 100%; margin: 0; padding: 0; }
+  .auth-page { display: flex; min-height: 100vh; }
+
+  /* Left branding panel */
+  .auth-brand-panel {
+    width: 45%;
+    background: linear-gradient(145deg, #1e1b4b 0%, #312e81 40%, #4f46e5 75%, #06b6d4 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .auth-brand-panel::before {
+    content: '';
+    position: absolute;
+    width: 350px; height: 350px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+    top: -80px; right: -80px;
+  }
+  .auth-brand-panel::after {
+    content: '';
+    position: absolute;
+    width: 250px; height: 250px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+    bottom: -60px; left: -60px;
+  }
+  .brand-icon-wrap {
+    width: 80px; height: 80px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 1.25rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem; color: #fff;
+    margin-bottom: 2rem;
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+  }
+  .brand-title { color: #fff; font-weight: 800; font-size: 2rem; text-align: center; margin-bottom: 0.75rem; line-height: 1.2; }
+  .brand-subtitle { color: rgba(255,255,255,0.7); font-size: 0.95rem; text-align: center; max-width: 280px; line-height: 1.65; }
+  .brand-features { list-style: none; padding: 0; margin: 2rem 0 0; }
+  .brand-features li {
+    display: flex; align-items: center; gap: 0.75rem;
+    color: rgba(255,255,255,0.85); font-size: 0.9rem;
+    margin-bottom: 0.85rem;
+  }
+  .brand-features li i {
+    width: 28px; height: 28px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; flex-shrink: 0;
+  }
+
+  /* Right form panel */
+  .auth-form-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 2rem;
+    background-color: var(--bg-primary);
+    overflow-y: auto;
+  }
+  .auth-form-inner {
+    width: 100%;
+    max-width: 420px;
+  }
+  .auth-form-title {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.03em;
+  }
+  .auth-form-subtitle {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+  }
+  .form-label-modern {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .input-modern {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid var(--border-color);
+    border-radius: 0.6rem;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.9rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  .input-modern:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 4px rgba(99,102,241,0.12);
+  }
+  .input-modern::placeholder { color: var(--text-muted); }
+  .input-icon-wrap { position: relative; }
+  .input-icon-wrap .input-icon {
+    position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%);
+    color: var(--text-muted); font-size: 1rem; pointer-events: none;
+  }
+  .input-icon-wrap .input-modern { padding-left: 2.6rem; }
+  .input-icon-wrap .input-toggle {
+    position: absolute; right: 0.9rem; top: 50%; transform: translateY(-50%);
+    color: var(--text-muted); cursor: pointer; font-size: 1rem;
+    background: none; border: none; padding: 0;
+  }
+  .btn-signin {
+    width: 100%;
+    padding: 0.8rem;
+    background: linear-gradient(135deg, #6366f1, #06b6d4);
+    color: #fff;
+    border: none;
+    border-radius: 0.6rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 16px rgba(99,102,241,0.35);
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  }
+  .btn-signin:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(99,102,241,0.45); }
+  .btn-signin:active { transform: translateY(0); }
+  .demo-box {
+    background: rgba(99,102,241,0.07);
+    border: 1.5px dashed rgba(99,102,241,0.3);
+    border-radius: 0.6rem;
+    padding: 0.9rem 1rem;
+    margin-top: 1.25rem;
+  }
+  .demo-box-title { font-size: 0.75rem; font-weight: 700; color: #6366f1; margin-bottom: 0.35rem; }
+  .demo-box-row { font-size: 0.78rem; color: var(--text-secondary); }
+  .divider-text {
+    display: flex; align-items: center; gap: 0.75rem;
+    color: var(--text-muted); font-size: 0.8rem; margin: 1.25rem 0;
+  }
+  .divider-text::before, .divider-text::after {
+    content: ''; flex: 1; height: 1px; background: var(--border-color);
+  }
+  .error-msg { color: #ef4444; font-size: 0.78rem; margin-top: 0.3rem; }
+  [data-theme="dark"] .input-modern {
+    background: #1f2937; border-color: #374151; color: #f3f4f6;
+  }
+  [data-theme="dark"] .auth-form-panel { background: #111827; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .auth-brand-panel { display: none; }
+    .auth-form-panel { padding: 2rem 1.25rem; }
+    .auth-form-inner { max-width: 100%; }
+  }
+  .theme-fab {
+    position: fixed; top: 1rem; right: 1rem; z-index: 999;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--bg-card); border: 1px solid var(--border-color);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1rem; color: var(--text-secondary);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.2s;
+  }
+  .theme-fab:hover { color: #6366f1; border-color: #6366f1; }
+</style>
+</head>
+<body>
+
+<!-- Theme Toggle FAB -->
+<button class="theme-fab" id="theme-toggle" title="Toggle Dark Mode">
+    <i class="bi bi-moon-stars-fill"></i>
+</button>
+
+<div class="auth-page">
+    <!-- ── Left Branding Panel ────────────────────── -->
+    <div class="auth-brand-panel">
+        <div style="position:relative;z-index:1;width:100%;max-width:340px;">
+            <div class="brand-icon-wrap mx-auto">
+                <i class="bi bi-shield-check"></i>
+            </div>
+            <h1 class="brand-title">Smart Complaint System</h1>
+            <p class="brand-subtitle">
+                A professional platform to submit, track, and resolve complaints with full transparency.
+            </p>
+            <ul class="brand-features">
+                <li>
+                    <i class="bi bi-check2-circle"></i>
+                    <span>Real-time complaint tracking with unique IDs</span>
+                </li>
+                <li>
+                    <i class="bi bi-bar-chart-fill"></i>
+                    <span>Advanced analytics dashboard with charts</span>
+                </li>
+                <li>
+                    <i class="bi bi-shield-lock-fill"></i>
+                    <span>Secure role-based access control</span>
+                </li>
+                <li>
+                    <i class="bi bi-file-earmark-pdf-fill"></i>
+                    <span>Exportable PDF reports for management</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ── Right Form Panel ───────────────────────── -->
+    <div class="auth-form-panel">
+        <div class="auth-form-inner">
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show d-flex align-items-center gap-2 mb-4"
+                     style="border-radius:0.6rem;border:none;border-left:4px solid
+                     {% if category=='success' %}#10b981{% elif category=='danger' %}#ef4444{% elif category=='warning' %}#f59e0b{% else %}#3b82f6{% endif %};">
+                    <i class="bi bi-{% if category=='success' %}check-circle-fill text-success{% elif category=='danger' %}exclamation-octagon-fill text-danger{% else %}info-circle-fill text-info{% endif %}"></i>
+                    <span style="font-size:0.875rem;">{{ message }}</span>
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <p class="mb-1" style="font-size:0.82rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Welcome back</p>
+            <h2 class="auth-form-title">Sign in to your account</h2>
+            <p class="auth-form-subtitle">Enter your credentials to access your complaint portal.</p>
+
+            <form method="POST" action="{{ url_for('auth.login') }}" novalidate id="login-form">
+                {{ form.hidden_tag() }}
+
+                <!-- Username or Email -->
+                <div class="mb-4">
+                    <label class="form-label-modern" for="username_or_email">Username or Email</label>
+                    <div class="input-icon-wrap">
+                        <i class="bi bi-person-fill input-icon"></i>
+                        {{ form.username_or_email(
+                            class="input-modern",
+                            id="username_or_email",
+                            placeholder="e.g. admin or admin@smartcomplaint.com",
+                            autocomplete="username"
+                        ) }}
+                    </div>
+                    {% if form.username_or_email.errors %}
+                    <p class="error-msg"><i class="bi bi-exclamation-circle me-1"></i>{{ form.username_or_email.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Password -->
+                <div class="mb-3">
+                    <label class="form-label-modern" for="password">Password</label>
+                    <div class="input-icon-wrap">
+                        <i class="bi bi-lock-fill input-icon"></i>
+                        {{ form.password(
+                            class="input-modern",
+                            id="password",
+                            placeholder="Enter your password",
+                            autocomplete="current-password",
+                            style="padding-right:3rem;"
+                        ) }}
+                        <button type="button" class="input-toggle" onclick="togglePwd('password','eye1')" title="Show/Hide">
+                            <i class="bi bi-eye" id="eye1"></i>
+                        </button>
+                    </div>
+                    {% if form.password.errors %}
+                    <p class="error-msg"><i class="bi bi-exclamation-circle me-1"></i>{{ form.password.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Remember Me -->
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <div class="form-check mb-0">
+                        {{ form.remember(class="form-check-input", id="remember") }}
+                        <label class="form-check-label" for="remember"
+                               style="font-size:0.85rem;color:var(--text-secondary);cursor:pointer;">
+                            Remember me
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="btn-signin" id="signin-btn">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    <span>Sign In</span>
+                </button>
+            </form>
+
+            <div class="divider-text">or</div>
+
+            <!-- Register Link -->
+            <div class="text-center">
+                <p style="font-size:0.875rem;color:var(--text-secondary);margin:0;">
+                    Don't have an account?
+                    <a href="{{ url_for('auth.register') }}"
+                       style="color:#6366f1;font-weight:700;text-decoration:none;">
+                        Create one free →
+                    </a>
+                </p>
+            </div>
+
+            <!-- Demo Credentials -->
+            <div class="demo-box">
+                <div class="demo-box-title"><i class="bi bi-info-circle me-1"></i>Demo Credentials</div>
+                <div class="demo-box-row">
+                    <strong>Admin:</strong>&nbsp; username: <code>admin</code> &nbsp;/&nbsp; password: <code>Admin@123</code>
+                </div>
+                <div class="demo-box-row mt-1">
+                    <strong>User:</strong>&nbsp;&nbsp; username: <code>johndoe</code> &nbsp;/&nbsp; password: <code>User@123</code>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+function togglePwd(fieldId, iconId) {
+    const f = document.getElementById(fieldId);
+    const i = document.getElementById(iconId);
+    f.type = f.type === 'password' ? 'text' : 'password';
+    i.className = f.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+}
+document.getElementById('login-form').addEventListener('submit', function() {
+    const btn = document.getElementById('signin-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Signing in…';
+});
+</script>
+</body>
+</html>
+{% endblock %}

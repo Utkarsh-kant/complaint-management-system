@@ -1,0 +1,66 @@
+version: "3.9"
+
+services:
+  # ── MySQL 8 Database ────────────────────────────────────────
+  db:
+    image: mysql:8.0
+    container_name: complaint_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: complaint_system
+      MYSQL_USER: complaint_user
+      MYSQL_PASSWORD: complaint_pass
+    ports:
+      - "3307:3306"          # Expose on host port 3307 to avoid conflicts
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro   # Optional schema seed
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - complaint_net
+
+  # ── Flask Application ────────────────────────────────────────
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: complaint_web
+    restart: unless-stopped
+    environment:
+      SECRET_KEY: "super-secret-production-key-change-me"
+      DB_TYPE: mysql
+      DB_USER: complaint_user
+      DB_PASSWORD: complaint_pass
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: complaint_system
+      FLASK_ENV: production
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy   # Wait for MySQL to be ready before starting Flask
+    volumes:
+      - report_data:/app/app/static/reports   # Persist generated PDF reports
+    networks:
+      - complaint_net
+    command: >
+      sh -c "python run.py && gunicorn --bind 0.0.0.0:5000 --workers 2 --timeout 120 run:app"
+
+# ── Named Volumes ─────────────────────────────────────────────
+volumes:
+  mysql_data:
+    driver: local
+  report_data:
+    driver: local
+
+# ── Networks ──────────────────────────────────────────────────
+networks:
+  complaint_net:
+    driver: bridge

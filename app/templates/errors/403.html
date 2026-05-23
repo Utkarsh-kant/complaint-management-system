@@ -1,0 +1,19 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}403 Access Forbidden - {{ app_name }}{% endblock %}
+
+{% block page_title %}Error 403{% endblock %}
+
+{% block content %}
+<div class="container d-flex flex-column align-items-center justify-content-center text-center py-5">
+    <div class="content-card glass-panel text-center max-width-md p-5" style="max-width: 500px; border-radius: 1.25rem;">
+        <div class="display-1 fw-extrabold text-danger mb-3" style="font-size: 6rem;">403</div>
+        <h3 class="fw-bold mb-3 text-primary">Access Denied</h3>
+        <p class="text-secondary mb-4">You do not have administrative privileges or security clearance to view this resource.</p>
+        <a href="/" class="btn btn-brand d-inline-flex align-items-center gap-2">
+            <i class="bi bi-house-door-fill"></i>
+            <span>Return to Dashboard</span>
+        </a>
+    </div>
+</div>
+{% endblock %}

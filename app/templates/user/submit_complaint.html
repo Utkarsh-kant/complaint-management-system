@@ -1,0 +1,162 @@
+{% extends "layouts/base.html" %}
+{% block title %}File a Complaint{% endblock %}
+{% block page_title %}File a New Complaint{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="content-card">
+            <div class="card-header-modern">
+                <div>
+                    <h5 class="fw-bold mb-1" style="color: var(--text-primary);">Submit a New Complaint</h5>
+                    <p class="mb-0" style="color: var(--text-secondary); font-size: 0.875rem;">
+                        Provide accurate details so our team can address your issue promptly.
+                    </p>
+                </div>
+                <div class="stat-card-icon" style="background: rgba(99,102,241,0.1);">
+                    <i class="bi bi-pencil-square" style="color: var(--brand-primary); font-size: 1.4rem;"></i>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('user.submit_complaint') }}" novalidate id="complaint-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <!-- Title -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold" style="color: var(--text-secondary); font-size: 0.875rem;" for="title">
+                        Complaint Title <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" name="title" id="title"
+                           class="form-control form-control-modern"
+                           placeholder="Brief, descriptive title of your issue"
+                           maxlength="150"
+                           value="{{ form_data.get('title', '') }}"
+                           required>
+                    <div class="d-flex justify-content-end mt-1">
+                        <small id="title-counter" style="color: var(--text-muted); font-size: 0.75rem;">0 / 150</small>
+                    </div>
+                </div>
+
+                <!-- Category & Priority Row -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" style="color: var(--text-secondary); font-size: 0.875rem;" for="category">
+                            Category <span class="text-danger">*</span>
+                        </label>
+                        <select name="category" id="category" class="form-select form-control-modern" required>
+                            <option value="" disabled {% if not form_data.get('category') %}selected{% endif %}>Select a category</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat }}" {% if form_data.get('category') == cat %}selected{% endif %}>
+                                {{ cat }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" style="color: var(--text-secondary); font-size: 0.875rem;">
+                            Priority Level <span class="text-danger">*</span>
+                        </label>
+                        <div class="d-flex gap-2 mt-1">
+                            {% for p in priorities %}
+                            <label class="priority-radio-label flex-fill text-center" for="priority-{{ p }}">
+                                <input type="radio" name="priority" id="priority-{{ p }}" value="{{ p }}"
+                                       class="priority-radio-input visually-hidden"
+                                       {% if form_data.get('priority', 'Medium') == p %}checked{% endif %}>
+                                <span class="d-block p-2 rounded-2 fw-semibold" style="font-size: 0.8rem; cursor: pointer;
+                                    border: 2px solid {% if p == 'High' %}rgba(239,68,68,0.3){% elif p == 'Medium' %}rgba(249,115,22,0.3){% else %}rgba(16,185,129,0.3){% endif %};
+                                    color: {% if p == 'High' %}#ef4444{% elif p == 'Medium' %}#f97316{% else %}#10b981{% endif %};"
+                                    id="priority-label-{{ p }}">
+                                    {% if p == 'High' %}<i class="bi bi-exclamation-circle me-1"></i>
+                                    {% elif p == 'Medium' %}<i class="bi bi-dash-circle me-1"></i>
+                                    {% else %}<i class="bi bi-arrow-down-circle me-1"></i>{% endif %}
+                                    {{ p }}
+                                </span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold" style="color: var(--text-secondary); font-size: 0.875rem;" for="description">
+                        Detailed Description <span class="text-danger">*</span>
+                    </label>
+                    <textarea name="description" id="description"
+                              class="form-control form-control-modern"
+                              rows="6"
+                              placeholder="Describe your issue in full detail. Include any relevant dates, error messages, or steps to reproduce. (Minimum 20 characters)"
+                              required
+                              minlength="20">{{ form_data.get('description', '') }}</textarea>
+                    <div class="d-flex justify-content-between mt-1">
+                        <small style="color: var(--text-muted); font-size: 0.75rem;">Minimum 20 characters.</small>
+                        <small id="desc-counter" style="color: var(--text-muted); font-size: 0.75rem;">0 characters</small>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="d-flex gap-3 justify-content-end">
+                    <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-secondary px-4">
+                        Cancel
+                    </a>
+                    <button type="submit" id="submit-btn" class="btn btn-brand px-5 d-flex align-items-center gap-2">
+                        <i class="bi bi-send-fill"></i>
+                        <span>Submit Complaint</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Character counters
+const titleInput = document.getElementById('title');
+const titleCounter = document.getElementById('title-counter');
+titleInput.addEventListener('input', () => {
+    titleCounter.textContent = `${titleInput.value.length} / 150`;
+});
+titleCounter.textContent = `${titleInput.value.length} / 150`;
+
+const descInput = document.getElementById('description');
+const descCounter = document.getElementById('desc-counter');
+descInput.addEventListener('input', () => {
+    descCounter.textContent = `${descInput.value.length} characters`;
+    descCounter.style.color = descInput.value.length >= 20 ? '#10b981' : 'var(--text-muted)';
+});
+descCounter.textContent = `${descInput.value.length} characters`;
+
+// Priority radio styling
+document.querySelectorAll('.priority-radio-input').forEach(radio => {
+    radio.addEventListener('change', () => {
+        document.querySelectorAll('[id^="priority-label-"]').forEach(lbl => {
+            lbl.style.background = 'transparent';
+        });
+        if (radio.checked) {
+            const label = document.getElementById('priority-label-' + radio.value);
+            if (label) {
+                const colorMap = { High: 'rgba(239,68,68,0.1)', Medium: 'rgba(249,115,22,0.1)', Low: 'rgba(16,185,129,0.1)' };
+                label.style.background = colorMap[radio.value] || 'transparent';
+            }
+        }
+    });
+    // Apply initial state
+    if (radio.checked) {
+        const label = document.getElementById('priority-label-' + radio.value);
+        if (label) {
+            const colorMap = { High: 'rgba(239,68,68,0.1)', Medium: 'rgba(249,115,22,0.1)', Low: 'rgba(16,185,129,0.1)' };
+            label.style.background = colorMap[radio.value] || 'transparent';
+        }
+    }
+});
+
+// Submit feedback
+document.getElementById('complaint-form').addEventListener('submit', () => {
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting...';
+});
+</script>
+{% endblock %}

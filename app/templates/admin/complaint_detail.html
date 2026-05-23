@@ -1,0 +1,181 @@
+{% extends "layouts/base.html" %}
+{% block title %}Complaint Detail{% endblock %}
+{% block page_title %}Complaint Detail{% endblock %}
+
+{% block content %}
+{% set sc = {'Pending': 'pending', 'In Progress': 'progress', 'Resolved': 'resolved', 'Closed': 'closed'} %}
+
+<div class="row g-4">
+    <!-- Left: Complaint Info -->
+    <div class="col-lg-8">
+
+        <!-- Complaint Header Card -->
+        <div class="content-card mb-4">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                <div>
+                    <a href="{{ url_for('admin.complaints') }}"
+                       class="d-inline-flex align-items-center gap-1 mb-2"
+                       style="color: var(--text-muted); font-size: 0.8rem; text-decoration: none;">
+                        <i class="bi bi-arrow-left"></i> Back to All Complaints
+                    </a>
+                    <div class="mb-1">
+                        <code style="font-size: 0.85rem; color: var(--brand-primary); letter-spacing: 0.05em;">
+                            {{ complaint.tracking_id }}
+                        </code>
+                    </div>
+                    <h4 class="fw-bold mb-2" style="color: var(--text-primary);">{{ complaint.title }}</h4>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge-status badge-status-{{ sc.get(complaint.status, 'pending') }}">{{ complaint.status }}</span>
+                        <span class="badge-priority priority-{{ complaint.priority | lower }}">{{ complaint.priority }}</span>
+                        <span class="badge bg-light fw-semibold" style="color: var(--text-secondary); font-size: 0.75rem;">
+                            <i class="bi bi-tag me-1"></i>{{ complaint.category }}
+                        </span>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Filed on</div>
+                    <div class="fw-semibold" style="color: var(--text-primary);">
+                        {{ complaint.created_at.strftime('%B %d, %Y') }}
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">
+                        at {{ complaint.created_at.strftime('%I:%M %p') }}
+                    </div>
+                </div>
+            </div>
+
+            <hr style="border-color: var(--border-color);">
+
+            <!-- Reporter Info -->
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div style="width: 48px; height: 48px; background: var(--brand-gradient); border-radius: 50%;
+                            display: flex; align-items: center; justify-content: center;
+                            color: white; font-size: 1.2rem; font-weight: 700; flex-shrink: 0;">
+                    {{ complaint.author.full_name[0] | upper }}
+                </div>
+                <div>
+                    <div class="fw-bold" style="color: var(--text-primary);">{{ complaint.author.full_name }}</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">
+                        <i class="bi bi-envelope me-1"></i>{{ complaint.author.email }}
+                        {% if complaint.author.phone %}
+                        &nbsp;&nbsp;<i class="bi bi-telephone me-1"></i>{{ complaint.author.phone }}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Full Description -->
+            <h6 class="fw-bold mb-2" style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;">
+                Complaint Description
+            </h6>
+            <div class="p-3 rounded-2" style="background: var(--bg-primary); line-height: 1.8; color: var(--text-primary); font-size: 0.9rem; white-space: pre-wrap;">{{ complaint.description }}</div>
+        </div>
+
+        <!-- Admin Response Card -->
+        <div class="content-card">
+            <div class="card-header-modern">
+                <h6 class="fw-bold mb-0" style="color: var(--text-primary);">
+                    <i class="bi bi-chat-square-text-fill me-2 text-primary"></i>
+                    {% if complaint.response %}Edit Response{% else %}Write Response{% endif %}
+                </h6>
+                {% if complaint.response %}
+                <span style="font-size: 0.75rem; color: var(--text-muted);">
+                    Last updated {{ complaint.response.created_at.strftime('%b %d, %Y') }}
+                </span>
+                {% endif %}
+            </div>
+
+            {% if complaint.response %}
+            <!-- Show existing response -->
+            <div class="p-3 rounded-2 mb-4" style="background: rgba(16,185,129,0.06); border-left: 3px solid #10b981;">
+                <p style="color: var(--text-primary); font-size: 0.9rem; line-height: 1.7; margin: 0;">
+                    {{ complaint.response.response_text }}
+                </p>
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('admin.complaint_detail', complaint_id=complaint.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="save_response">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" style="color: var(--text-secondary); font-size: 0.875rem;">
+                        {% if complaint.response %}Update Response{% else %}Your Response{% endif %}
+                    </label>
+                    <textarea name="response_text" class="form-control form-control-modern" rows="5"
+                              placeholder="Write a detailed response to the user's complaint..."
+                              required>{{ complaint.response.response_text if complaint.response else '' }}</textarea>
+                </div>
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-brand d-flex align-items-center gap-2">
+                        <i class="bi bi-send-fill"></i>
+                        <span>{% if complaint.response %}Update Response{% else %}Send Response{% endif %}</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right: Admin Controls -->
+    <div class="col-lg-4">
+        <!-- Status & Priority Update -->
+        <div class="content-card mb-4">
+            <div class="card-header-modern">
+                <h6 class="fw-bold mb-0" style="color: var(--text-primary);">
+                    <i class="bi bi-sliders me-2 text-primary"></i>Update Ticket
+                </h6>
+            </div>
+            <form method="POST" action="{{ url_for('admin.complaint_detail', complaint_id=complaint.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="update_status">
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em;">
+                        Status
+                    </label>
+                    <select name="status" class="form-select form-control-modern">
+                        {% for s in statuses %}
+                        <option value="{{ s }}" {% if complaint.status == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold" style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em;">
+                        Priority
+                    </label>
+                    <select name="priority" class="form-select form-control-modern">
+                        {% for p in priorities %}
+                        <option value="{{ p }}" {% if complaint.priority == p %}selected{% endif %}>{{ p }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-brand w-100 d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-check2-circle"></i>
+                    <span>Save Changes</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="content-card" style="border-color: rgba(239,68,68,0.2);">
+            <div class="card-header-modern" style="border-color: rgba(239,68,68,0.15);">
+                <h6 class="fw-bold mb-0 text-danger">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Danger Zone
+                </h6>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-secondary);">
+                Permanently delete this complaint and all associated data. This action cannot be undone.
+            </p>
+            <form method="POST" action="{{ url_for('admin.delete_complaint', complaint_id=complaint.id) }}"
+                  onsubmit="return confirm('Permanently delete complaint {{ complaint.tracking_id }}? This action cannot be undone.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn w-100 d-flex align-items-center justify-content-center gap-2"
+                        style="background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2); border-radius: 0.5rem;">
+                    <i class="bi bi-trash3-fill"></i>
+                    <span>Delete Complaint</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
